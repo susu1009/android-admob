@@ -6,7 +6,7 @@ on/off switches at every level, app-supplied loading dialogs, and Compose + View
 
 Google Mobile Ads **24.8.0**, UMP **4.0.0**, minSdk 23, Kotlin 2.0+.
 
-> Status: 0.1.0-SNAPSHOT — builds, config/policy unit-tested, sample runs with Google test ads.
+> Status: 0.2.0-SNAPSHOT (mediation: AppLovin, Pangle) — builds, config/policy unit-tested, sample runs with Google test ads.
 
 ### Why GMA 24.8.0 and not 25.5.0
 
@@ -193,9 +193,71 @@ another full-screen ad is up or within `graceAfterFullscreenMs` after one, and r
 `RewardEarned`, `Paid` (impression-level revenue: micros, currency, precision, ad source),
 `Skipped(reason)`.
 
+## Mediation
+
+Every mediation network is its own module. Add the module and the network is part of AdMob's
+bidding / waterfall. The rest happens in the **AdMob console**:
+
+1. Mediation → create a mediation group per format / ad unit.
+2. Add the ad source (AppLovin, Pangle…).
+3. Enter that network's keys there: AppLovin SDK key, Pangle app id + placement ids.
+
+The app has no keys and no code changes. The adapter initializes inside `MobileAds.initialize`.
+
+| Module | Adapter | Network SDK | Needs GMA |
+|---|---|---|---|
+| `mediation-applovin` | `com.google.ads.mediation:applovin:13.5.1.0` | AppLovin 13.5.1 | 24.7.0 |
+| `mediation-pangle` | `com.google.ads.mediation:pangle:7.8.0.8.0` | Pangle 7.8.0.8 | 24.8.0 |
+
+These are the newest adapters that still work with GMA 24.8.0. Newer ones pull in GMA 25.x,
+which needs Kotlin ≥ 2.1 (see above). Raise the adapters together with GMA.
+
+```kotlin
+// app/build.gradle.kts
+implementation("com.github.susu1009.android-admob:mediation-applovin:<tag>")
+implementation("com.github.susu1009.android-admob:mediation-pangle:<tag>")
+```
+
+Pangle's SDK is only on ByteDance's Maven. Apps using `mediation-pangle` must add:
+
+```kotlin
+// settings.gradle.kts → dependencyResolutionManagement.repositories
+maven("https://artifact.bytedance.com/repository/pangle") {
+    content { includeGroup("com.pangle.global") }
+}
+```
+
+**Privacy.** AppLovin and Pangle read the IAB TCF string that UMP stores. Some cases need an
+explicit signal, for example a US "do not sell" choice made in your own settings. For those, call:
+
+```kotlin
+AdKit.setPrivacy(AdPrivacy(gdprConsent = true, doNotSell = false)) // null = leave untouched
+```
+
+Every linked network gets the signal before the SDK starts and again on every later call.
+
+**Checking.** `AdKit.mediation.installed(context)` lists the linked networks.
+`AdKit.mediation.openAdInspector(activity)` opens Google's Ad Inspector, which shows:
+
+- each adapter's init state;
+- which source filled each request;
+- a single-source test mode.
+
+Ad Inspector only opens on test devices, so put it behind a debug-only entry.
+
+**Adding a network.** Copy `mediation-applovin`, then change:
+
+- the adapter dependency;
+- the `MediationNetwork` class and its `<meta-data>` in the module manifest. AdKit finds networks
+  from that meta-data.
+- the line `include(...)` in `settings.gradle.kts`.
+
+Also add each network's lines to the app's `app-ads.txt`.
+
 ## Sample
 
-`:sample` uses Google test units for every format:
+`:sample` uses Google test units for every format, links both mediation modules and has an
+"Ad Inspector" button:
 
 ```bash
 ./gradlew :sample:installDebug
@@ -204,8 +266,8 @@ another full-screen ad is up or within `graceAfterFullscreenMs` after one, and r
 ## Releasing
 
 ```bash
-./gradlew :admob:testDebugUnitTest :admob:publishToMavenLocal :admob-compose:publishToMavenLocal
-git tag v0.1.0 && git push origin v0.1.0
+./gradlew :admob:testDebugUnitTest :sample:assembleDebug publishToMavenLocal
+git tag v0.2.0 && git push origin v0.2.0
 ```
 
 Then build the tag on `https://jitpack.io/#susu1009/android-admob`.

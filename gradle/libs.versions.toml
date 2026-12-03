@@ -9,6 +9,13 @@ agp = "8.7.3"
 kotlin = "2.0.21"
 playServicesAds = "24.8.0"
 ump = "4.0.0"
+# Mediation adapters: each pinned to the newest release whose POM asks for play-services-ads <= 24.8.0
+# (newer adapters pull GMA 25.x, which needs Kotlin >= 2.1 — see the note above).
+# applovin 13.5.1.0 → AppLovin SDK 13.5.1, GMA 24.7.0. 13.6.0.0+ needs GMA 25.0.
+mediationApplovin = "13.5.1.0"
+# pangle 7.8.0.8.0 → PAG SDK 7.8.0.8 (hosted on ByteDance's Maven, not Google/Central), GMA 24.8.0.
+# 7.8.5.x+ needs GMA 24.9.
+mediationPangle = "7.8.0.8.0"
 coreKtx = "1.15.0"
 appcompat = "1.7.0"
 lifecycle = "2.8.7"
@@ -19,6 +26,8 @@ junit = "4.13.2"
 
 [libraries]
 play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version.ref = "playServicesAds" }
+mediation-applovin = { group = "com.google.ads.mediation", name = "applovin", version.ref = "mediationApplovin" }
+mediation-pangle = { group = "com.google.ads.mediation", name = "pangle", version.ref = "mediationPangle" }
 ump = { group = "com.google.android.ump", name = "user-messaging-platform", version.ref = "ump" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }

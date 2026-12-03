@@ -1,4 +1,4 @@
 # JitPack runs: ./gradlew clean -Pgroup=com.github.<user> -Pversion=<tag> -xtest assemble publishToMavenLocal
-# Only :admob and :admob-compose apply maven-publish, so :sample is never published.
+# :admob, :admob-compose and :mediation-* apply maven-publish, so :sample is never published.
 jdk:
   - openjdk17

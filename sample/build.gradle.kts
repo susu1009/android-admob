@@ -31,6 +31,8 @@ android {
 
 dependencies {
     implementation(project(":admob-compose"))
+    implementation(project(":mediation-applovin"))
+    implementation(project(":mediation-pangle"))
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)

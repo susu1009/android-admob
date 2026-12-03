@@ -16,8 +16,13 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Pangle SDK (com.pangle.global:pag-sdk) is only published here. Apps using
+        // :mediation-pangle must add the same repository.
+        maven("https://artifact.bytedance.com/repository/pangle") {
+            content { includeGroup("com.pangle.global") }
+        }
     }
 }
 
 rootProject.name = "android-admob"
-include(":admob", ":admob-compose", ":sample")
+include(":admob", ":admob-compose", ":mediation-applovin", ":mediation-pangle", ":sample")

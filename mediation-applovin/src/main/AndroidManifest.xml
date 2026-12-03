@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Lets AdKit find this network (AdMediation.discover). -->
+        <meta-data
+            android:name="com.banv.admob.mediation.applovin.AppLovinNetwork"
+            android:value="com.banv.admob.MediationNetwork" />
+    </application>
+</manifest>

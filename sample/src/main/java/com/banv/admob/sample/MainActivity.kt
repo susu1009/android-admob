@@ -88,6 +88,10 @@ private fun SampleScreen() {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text("canRequestAds=$canRequest  coins=$coins", style = MaterialTheme.typography.titleMedium)
+            Text("Mediation: ${AdKit.mediation.installed(activity).joinToString().ifEmpty { "none" }}")
+            Button(onClick = { AdKit.mediation.openAdInspector(activity) { err -> err?.let { Toast.makeText(activity, it, Toast.LENGTH_SHORT).show() } } }) {
+                Text("Ad Inspector")
+            }
             SwitchRow("Ads master switch", config.enabled) { on -> AdKit.updateConfig { it.copy(enabled = on) } }
             SwitchRow("Premium (only rewarded stays)", config.premium) { AdKit.setPremium(it) }
             SwitchRow("inter_home enabled", config.isEnabled(Ads.InterHome)) { toggle(Ads.InterHome) }

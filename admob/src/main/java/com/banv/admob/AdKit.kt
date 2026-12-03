@@ -54,6 +54,9 @@ public object AdKit {
     public val native: NativeAds = NativeAds()
     public val consent: AdConsent = AdConsent()
 
+    /** Mediation networks linked via `:mediation-*` modules; Ad Inspector. */
+    public val mediation: AdMediation = AdMediation()
+
     public val isInitialized: Boolean get() = application != null
 
     /**
@@ -85,6 +88,15 @@ public object AdKit {
     /** "Remove ads" purchased / restored. Rewarded ads keep working. */
     public fun setPremium(premium: Boolean): Unit = updateConfig { it.copy(premium = premium) }
 
+    /**
+     * Privacy signals for mediation networks (GDPR consent, US "do not sell"). Safe to call before
+     * or after [initialize]; networks get them before the SDK starts and on every change.
+     */
+    public fun setPrivacy(privacy: AdPrivacy) {
+        mediation.privacy = privacy
+        application?.let { mediation.apply(it) }
+    }
+
     /** See [AdConfig.withRemoteValues] for the key names. */
     public fun applyRemoteValues(lookup: (String) -> String?): Unit =
         updateConfig { it.withRemoteValues(placements, lookup) }
@@ -112,6 +124,8 @@ public object AdKit {
     internal fun startSdk() {
         val app = application ?: return
         if (!sdkStarted.compareAndSet(false, true)) return
+        // Mediation networks read their privacy flags at init time.
+        mediation.apply(app)
         MobileAds.setRequestConfiguration(
             RequestConfiguration.Builder().setTestDeviceIds(_config.value.testDeviceIds).build(),
         )
